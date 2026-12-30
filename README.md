@@ -1,280 +1,109 @@
-# GEOVA - Sistema de Medición Topográfica con Sensores IoT
+# Geova
 
-<div align="center">
+Interfaz web del equipo topográfico Geova: mide los linderos de un terreno con LiDAR, dibuja su
+croquis acotado y muestra el relieve del suelo.
 
-![GEOVA Banner](./public/Geova.png)
+> **Es una maqueta funcional.** Todo se puede usar, pero los datos son de ejemplo y el equipo está
+> simulado. No hace llamadas a ninguna API. Para conectarlas, ver
+> [`src/services/README.md`](src/services/README.md).
 
-**Sistema inteligente de medición y monitoreo topográfico en tiempo real**
+## Empezar
 
-[![React](https://img.shields.io/badge/React-19.1.0-61DAFB?logo=react&logoColor=white)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.3.5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+Necesitas Node 22.22 o superior.
 
-[Características](#-características) • [Instalación](#-instalación) • [Uso](#-uso) • [Arquitectura](#-arquitectura) • [Tecnologías](#-tecnologías)
-
-</div>
-
----
-
-## Descripción
-
-**GEOVA** es una plataforma web moderna diseñada para la medición, visualización y análisis de datos topográficos utilizando sensores IoT. El sistema permite monitorear terrenos en tiempo real mediante múltiples sensores especializados, ofreciendo una interfaz intuitiva para la gestión de proyectos, visualización de datos geográficos y análisis de irregularidades del terreno.
-
-### Propósito
-
-Facilitar el trabajo de ingenieros, topógrafos y profesionales del sector mediante:
-- **Medición precisa** de distancias y elevaciones con sensores ultrasónicos y LiDAR
-- **Monitoreo en tiempo real** de orientación y movimiento con giroscopios
-- **Captura visual** del terreno con cámaras integradas
-- **Visualización interactiva** de datos mediante gráficas y mapas
-- **Gestión eficiente** de múltiples proyectos topográficos
-
----
-
-## Características
-
-### Funcionalidades Principales
-
-- **Sistema de Autenticación**
-  - Login seguro con gestión de sesiones
-  - Perfiles de usuario personalizados
-  - Control de acceso basado en roles
-
-- **Dashboard Interactivo**
-  - Vista general de proyectos activos
-  - Estadísticas en tiempo real
-  - Acceso rápido a funcionalidades principales
-
-- **Gestión de Proyectos**
-  - Crear, editar y eliminar proyectos topográficos
-  - Visualización detallada con mapas interactivos (Leaflet)
-  - Historial completo de mediciones
-
-- **Medición de Terrenos**
-  - **Modo Dual**: Medición simultánea con múltiples sensores
-  - **Detección de Irregularidades**: Análisis automático del terreno
-  - Integración con sensores:
-    - HC-SR04 (Sensor ultrasónico)
-    - TF-Luna (LiDAR)
-    - MPU6050 (Giroscopio/Acelerómetro)
-    - IMX477 (Cámara de alta resolución)
-
-- **Visualización de Datos**
-  - Gráficas interactivas con Recharts
-  - Exportación de datos
-  - Comparación entre mediciones
-  - Análisis histórico
-
-- **Captura de Imágenes**
-  - Toma de fotografías del terreno
-  - Galería de imágenes por proyecto
-  - Metadatos georreferenciados
-
----
-
-## Tecnologías
-
-### Frontend Stack
-
-| Tecnología | Versión | Propósito |
-|-----------|---------|-----------|
-| **React** | 19.1.0 | Framework UI principal |
-| **TypeScript** | 5.8.3 | Tipado estático y desarrollo robusto |
-| **Vite** | 6.3.5 | Build tool y dev server ultrarrápido |
-| **React Router DOM** | 7.6.3 | Navegación y enrutamiento SPA |
-| **Recharts** | 3.1.0 | Visualización de datos y gráficas |
-| **Leaflet** | 1.9.4 | Mapas interactivos |
-| **Axios** | 1.10.0 | Cliente HTTP para APIs |
-| **SweetAlert2** | 11.22.2 | Notificaciones y alertas elegantes |
-
-### Arquitectura
-
-```
-MVVM (Model-View-ViewModel)
-├── Models/         - Definición de estructuras de datos
-├── Views/          - Componentes de interfaz de usuario
-├── ViewModels/     - Lógica de presentación y estado
-└── Services/       - Comunicación con APIs y sensores
-```
-
----
-
-## Instalación
-
-### Prerrequisitos
-
-- **Node.js** >= 18.x
-- **npm** >= 9.x o **yarn** >= 1.22.x
-- **Git**
-
-### Pasos de Instalación
-
-1. **Clonar el repositorio**
-```bash
-git clone https://github.com/AnabelenScript/Geova_Frontend.git
-cd Geova_Frontend
-```
-
-2. **Instalar dependencias**
 ```bash
 npm install
-```
-
-3. **Iniciar servidor de desarrollo**
-```bash
 npm run dev
 ```
 
-4. **Acceder a la aplicación**
-```
-http://localhost:5173
-```
+En la pantalla de acceso, entra con **Explorar con la cuenta demo**.
 
----
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Revisa tipos y compila en `dist/` |
+| `npm run preview` | Sirve lo compilado |
+| `npm run typecheck` | Solo revisa tipos |
+| `npm run lint` | ESLint |
+| `npm test` | Pruebas de los cálculos (áreas, modo dual, relieve) |
 
-## Uso
+## Pantallas
 
-### Comandos Disponibles
+| Ruta | Pantalla |
+| --- | --- |
+| `/entrar`, `/registro` | Acceso |
+| `/` | Inicio: lo siguiente por medir y proyectos recientes |
+| `/proyectos` | Croquis, lista o mapa. Los filtros viven en la URL |
+| `/proyectos/nuevo`, `/proyectos/:id/editar` | Datos, forma y ubicación del terreno |
+| `/proyectos/:id` | Croquis, lecturas, condiciones de captura y desnivel |
+| `/proyectos/:id/medir` | Medición en vivo, a pantalla completa |
+| `/proyectos/:id/relieve` | Barrido ultrasónico, superficie y perfil |
+| `/perfil` | Datos, contraseña y tema |
+| `/componentes` | Catálogo de componentes. Solo existe en desarrollo |
 
-```bash
-# Desarrollo
-npm run dev              # Inicia el servidor de desarrollo
+Las rutas no llevan `#`. En Vercel ya funciona con [`vercel.json`](vercel.json); en otro servidor hay
+que responder `index.html` a cualquier ruta.
 
-# Producción
-npm run build            # Construye la aplicación para producción
-npm run preview          # Preview de la build de producción
-
-# Calidad de Código
-npm run lint             # Ejecuta ESLint para verificar código
-```
-
-### Flujo de Trabajo Típico
-
-1. **Iniciar Sesión** → Acceder con credenciales de usuario
-2. **Dashboard** → Ver resumen de proyectos activos
-3. **Crear Proyecto** → Definir nuevo proyecto topográfico
-4. **Medir Terreno** → Seleccionar modo de medición (Dual/Irregularidades)
-5. **Visualizar Datos** → Analizar gráficas y mapas interactivos
-
----
-
-## Estructura del Proyecto
+## Estructura
 
 ```
-Geova_Frontend/
-├── public/                  # Recursos estáticos
-│   ├── Maquina.png
-│   └── icono.ico
-├── src/
-│   ├── assets/             # Imágenes y recursos
-│   ├── models/             # Modelos de datos (MVVM)
-│   │   ├── ProjectModel.jsx
-│   │   ├── UsersModel.jsx
-│   │   └── [sensores].jsx
-│   ├── services/           # Servicios de API
-│   │   ├── ProjectService.jsx
-│   │   ├── UserService.jsx
-│   │   └── [sensores]Service.js
-│   ├── viewmodels/         # Lógica de presentación
-│   │   ├── ProjectViewModel.jsx
-│   │   ├── UserViewModel.jsx
-│   │   └── GraphViewModel.jsx
-│   ├── views/              # Componentes de UI
-│   │   ├── Login/
-│   │   ├── Dashboard/
-│   │   ├── CreateProject/
-│   │   ├── MedirTerrenoDual/
-│   │   ├── MedirIrregularidades/
-│   │   ├── GraphViewer/
-│   │   ├── VerCamara/
-│   │   └── Profile/
-│   ├── routes/             # Configuración de rutas
-│   │   └── AppRoutes.tsx
-│   ├── utils/              # Utilidades y helpers
-│   │   └── alerts.jsx
-│   ├── App.tsx             # Componente raíz
-│   └── main.tsx            # Punto de entrada
-├── vite.config.ts          # Configuración de Vite
-├── tsconfig.json           # Configuración de TypeScript
-└── package.json            # Dependencias del proyecto
+src/
+  app/          Rutas, menús y páginas de error
+  components/   Piezas reutilizables que no saben de negocio
+    ui/           Botones, campos, diálogos, avisos, estados vacíos y de error
+    site-plan/    El croquis acotado y su geometría
+    charts/       Gráficas en SVG
+    map/          Mapas con Leaflet
+    brand/        Logotipo
+  features/     Una carpeta por área: auth, home, projects, measure, relief, device, profile
+  services/     Aquí van las APIs. Hoy está vacía a propósito
+  mocks/        Datos de ejemplo y simulador de sensores. Se borra al conectar las APIs
+  lib/          Utilidades: formatos, avisos, medidas de pantalla
+  styles/       Tokens de color, tipografía y tema
 ```
 
----
+Reglas para que siga limpio:
 
-## Integración con Sensores
+- **`features` usa `components`, nunca al revés.** `ui`, `charts` y `map` no conocen proyectos ni sesiones.
+- **Los colores salen de los tokens** de [`src/styles/index.css`](src/styles/index.css). Con eso el tema oscuro sale solo.
+- **Las URL salen de** [`src/app/paths.ts`](src/app/paths.ts).
+- **Los números y fechas pasan por** [`src/lib/format.ts`](src/lib/format.ts).
 
-### Sensores Soportados
+### Qué usar para cada mensaje
 
-| Sensor | Tipo | Función |
-|--------|------|---------|
-| **HC-SR04** | Ultrasónico | Medición de irregularidades de terreno (2cm - 4m) |
-| **TF-Luna** | LiDAR | Medición de distancia precisa (0.2m - 8m) |
-| **MPU6050** | Giroscopio/Acelerómetro | Orientación y movimiento 3D |
-| **IMX477** | Cámara Sony| Captura de imágenes de alta resolución, y sirve para ver el puntero laser infrarrojo del sensor LIDAR|
+| Situación | Componente |
+| --- | --- |
+| Algo terminó bien o mal, y pasa | `notify.success()`, `notify.error()` |
+| Algo sigue siendo cierto en la página | `<Alert>` |
+| Un campo está mal | `error` en `<TextField>` y similares |
+| Hay que confirmar algo que no se deshace | `<ConfirmDialog>` |
+| No hay datos, o no cargaron | `<EmptyState>`, `<ErrorState>` |
 
-### Comunicación
+## Cómo se calcula el área
 
-- Protocolo HTTP/HTTPS para APIs REST
-- WebSockets para datos en tiempo real
-- Formato JSON para intercambio de datos
+Con cuatro lados, las distancias solas no definen un polígono único. Geova dibuja el cuadrilátero
+que cabe en un círculo (fórmula de Brahmagupta), que es el de **mayor área posible** con esos lados.
+Con tres lados la figura es única (fórmula de Herón). El código está en
+[`geometry.ts`](src/components/site-plan/geometry.ts).
 
----
+## Equipo
 
-## Capturas de Pantalla
+| Sensor | Para qué se usa | Alcance |
+| --- | --- | --- |
+| TF-Luna (LiDAR) | Distancia a cada lindero | 0.2 a 8 m |
+| IMX477 (cámara) | Ver a dónde apunta el láser | 12.3 MP |
+| MPU6050 (giroscopio) | Vigilar que el equipo esté nivelado | ±15° útiles |
+| HC-SR04 (ultrasónico) | Irregularidades del suelo | 2 cm a 4 m |
 
-### Dashboard Principal
-Vista general del sistema con acceso rápido a proyectos y funcionalidades.
+## Tecnología
 
-### Visualización de Mapas
-Mapas interactivos con puntos de medición georreferenciados.
+React 19, TypeScript, Vite 8, Tailwind CSS 4, React Router 8, TanStack Query, Zustand,
+React Hook Form con Zod, Leaflet y Sonner.
 
-### Gráficas de Análisis
-Representación visual de datos topográficos en tiempo real.
+## Autores
 
----
+Equipo Geova: [AnabelenScript](https://github.com/AnabelenScript),
+[JosephAntony37900](https://github.com/JosephAntony37900) y
+[alejandroimen](https://github.com/alejandroimen).
 
-## Contribución
-
-¡Las contribuciones son bienvenidas! Si deseas colaborar:
-
-1. Fork el proyecto
-2. Crea una rama para tu feature (`git checkout -b feature/AmazingFeature`)
-3. Commit tus cambios (`git commit -m 'Add: nueva funcionalidad'`)
-4. Push a la rama (`git push origin feature/AmazingFeature`)
-5. Abre un Pull Request
-
-### Convenciones de Código
-
-- Seguir las reglas de ESLint configuradas
-- Usar TypeScript para nuevos componentes
-- Documentar funciones complejas
-- Mantener la arquitectura MVVM
-
----
-
-## 📄 Licencia
-
-Este proyecto está bajo la Licencia MIT. Ver el archivo [LICENSE](LICENSE) para más detalles.
-
----
-
-## 👥 Autores
-
-- **Equipo GEOVA** - *Desarrollo inicial* - [AnabelenScript](https://github.com/AnabelenScript) - [JosephAntony37900](https://github.com/JosephAntony37900) - [alejandroimen](https://github.com/alejandroimen)
-
----
-
-## 📞 Contacto
-
-- **Proyecto**: [Geova_Frontend](https://github.com/AnabelenScript/Geova_Frontend)
-- **Issues**: [Reportar un problema](https://github.com/AnabelenScript/Geova_Frontend/issues)
-
-<div align="center">
-
-**Desarrollado con ❤️ para la medición topográfica del futuro**
-
-⭐ Si te gusta este proyecto, ¡dale una estrella en GitHub! ⭐
-
-</div>
-
+Licencia MIT.

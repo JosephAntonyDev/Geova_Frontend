@@ -1,25 +1,11 @@
-import { defineConfig } from 'vite'
+import { fileURLToPath, URL } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
 export default defineConfig({
-  base: '/',
-  plugins: [react()],
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          // React core libraries
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          // Chart library
-          'recharts': ['recharts'],
-          // Map libraries
-          'leaflet': ['leaflet', 'react-leaflet'],
-          // Other utilities
-          'utils': ['axios', 'sweetalert2', 'react-transition-group'],
-        },
-      },
-    },
-    chunkSizeWarningLimit: 600,
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
 })

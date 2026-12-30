@@ -1,0 +1,63 @@
+@import 'leaflet/dist/leaflet.css';
+
+/* Leaflet trae sus propios estilos: aquí se alinean con los tokens. */
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  background: var(--sunken);
+  font: inherit;
+  /* Encierra los z-index altos de Leaflet para que no tapen la navegación */
+  isolation: isolate;
+}
+.leaflet-tile-pane {
+  filter: saturate(0.55) contrast(0.96);
+}
+[data-theme='dark'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.4) brightness(0.92) contrast(0.88);
+}
+.leaflet-bar {
+  border: 1px solid var(--line) !important;
+  border-radius: 0.5rem !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+.leaflet-bar a {
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+  line-height: 2.5rem !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+.leaflet-bar a.leaflet-disabled {
+  color: var(--ink-3) !important;
+  opacity: 0.6;
+}
+.leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--ink-2);
+  font-size: 0.6875rem;
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: inherit;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--elevation);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 0.75rem;
+}
+.leaflet-popup-content {
+  margin: 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.leaflet-popup-content p {
+  margin: 0;
+}
+.geova-pin {
+  filter: drop-shadow(0 3px 4px rgb(3 19 40 / 0.35));
+}
