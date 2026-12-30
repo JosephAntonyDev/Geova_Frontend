@@ -14,25 +14,34 @@ export interface SensorFrame {
 const wave = (t: number, period: number, phase = 0) => Math.sin((t / period) * Math.PI * 2 + phase)
 const noise = (amount: number) => (Math.random() - 0.5) * 2 * amount
 
-/** Cada 40 s simula un golpe al trípode, para ver cómo reacciona la pantalla al desnivel. */
-function inclinationAt(t: number) {
-  const sway = 2.4 * wave(t, 9) + 1.3 * wave(t, 3.7, 1)
-  const phase = t % 40
-  const bump = phase > 30 && phase < 34 ? 19 * Math.sin(((phase - 30) / 4) * Math.PI) : 0
-  return sway + bump
+/** Lo que el terreno simulado le entrega a los sensores. */
+export interface Sample {
+  /** 0 cuando nada queda dentro del alcance del láser. */
+  distanceM: number
+  inclinationDeg: number
+  /** El láser está sobre el jalón. */
+  onTarget: boolean
+}
+
+function signalOf({ distanceM, onTarget }: Sample, t: number) {
+  if (!distanceM) return 140 + noise(60)
+  // El blanco refleja mucho mejor que un muro o la tierra
+  const strength = onTarget ? 11_800 : 5_200
+  return strength * (1 - distanceM / 26) + 900 * wave(t, 11) + noise(280)
 }
 
 /** Simula el flujo en vivo de TF-Luna, MPU6050 e IMX477 a 5 cuadros por segundo. */
-export function subscribeToSensors(targetM: number, onFrame: (frame: SensorFrame) => void) {
+export function subscribeToSensors(read: () => Sample, onFrame: (frame: SensorFrame) => void) {
   const start = performance.now()
   const emit = () => {
     const t = (performance.now() - start) / 1000
+    const sample = read()
     onFrame({
       at: Date.now(),
-      distanceM: Math.max(0.2, targetM + 0.018 * wave(t, 5) + noise(0.008)),
-      signal: Math.round(9600 + 2100 * wave(t, 11) + noise(380)),
+      distanceM: sample.distanceM && Math.max(0.2, sample.distanceM + 0.006 * wave(t, 5) + noise(0.006)),
+      signal: Math.round(signalOf(sample, t)),
       temperatureC: 28.2 + 0.5 * wave(t, 30) + noise(0.06),
-      inclinationDeg: inclinationAt(t),
+      inclinationDeg: sample.inclinationDeg,
       apertureDeg: 22.5 + 1.8 * wave(t, 13) + noise(0.15),
       camera: {
         resolution: '1920 × 1080',
@@ -40,7 +49,7 @@ export function subscribeToSensors(targetM: number, onFrame: (frame: SensorFrame
         sharpness: 405 + 38 * wave(t, 6) + noise(6),
         luminosity: 172 + 14 * wave(t, 17) + noise(2),
         reliability: 93 + 4 * wave(t, 10),
-        laserDetected: true,
+        laserDetected: sample.onTarget,
       },
     })
   }

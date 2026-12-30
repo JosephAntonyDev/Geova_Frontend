@@ -1,13 +1,10 @@
 import { useEffect } from 'react'
-import { usePreferences } from '@/features/profile/preferences'
-import { useMediaQuery } from '@/lib/useMediaQuery'
+import { useIsDark } from '@/features/profile/preferences'
 
 export function useThemeSync() {
-  const theme = usePreferences((state) => state.theme)
-  const systemDark = useMediaQuery('(prefers-color-scheme: dark)')
-  const resolved = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme
+  const dark = useIsDark()
 
   useEffect(() => {
-    document.documentElement.dataset.theme = resolved
-  }, [resolved])
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  }, [dark])
 }

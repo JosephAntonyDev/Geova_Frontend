@@ -5,12 +5,13 @@ import { LocationPicker } from '@/components/map/LocationPicker'
 import { Alert } from '@/components/ui/Alert'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { SelectField, TextAreaField, TextField } from '@/components/ui/Field'
+import { TextAreaField, TextField } from '@/components/ui/Field'
 import { PhotoField } from '@/components/ui/PhotoField'
 import { Segmented } from '@/components/ui/Segmented'
 import { errorMessage } from '@/lib/notify'
+import { CategoryPicker } from './CategoryPicker'
 import { projectSchema, type ProjectFormInput, type ProjectFormValues } from './schema'
-import { CATEGORIES, type Project, type ProjectInput } from './types'
+import type { Project, ProjectInput } from './types'
 
 const SHAPES = [
   { value: 'quad', label: 'Cuatro lados', icon: Square },
@@ -59,14 +60,7 @@ export function ProjectForm({ project, submitLabel, cancelTo, loading, error, on
             error={errors.name?.message}
             {...register('name')}
           />
-          <SelectField label="Categoría" defaultValue="" error={errors.category?.message} {...register('category')}>
-            <option value="" disabled>
-              Elige una categoría
-            </option>
-            {CATEGORIES.map((category) => (
-              <option key={category}>{category}</option>
-            ))}
-          </SelectField>
+          <CategoryPicker error={errors.category?.message} {...register('category')} />
           <TextAreaField
             label="Descripción"
             placeholder="Qué se va a construir, colindancias, accesos…"

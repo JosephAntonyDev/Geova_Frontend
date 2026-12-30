@@ -43,11 +43,11 @@ export function sideLabel(side: Side, shape: LotShape) {
 
 export type Lengths = Partial<Record<Side, number>>
 
-const opposite: Record<Side, Side> = { north: 'south', south: 'north', east: 'west', west: 'east' }
+export const oppositeSide: Record<Side, Side> = { north: 'south', south: 'north', east: 'west', west: 'east' }
 const clampCos = (value: number) => Math.min(1, Math.max(-1, value))
 
 /** Un polígono solo cierra si ningún lado es mayor o igual que la suma del resto. */
-function canClose(lengths: number[]) {
+export function canClose(lengths: number[]) {
   const total = lengths.reduce((sum, length) => sum + length, 0)
   return lengths.every((length) => length > 0 && length < total - length)
 }
@@ -100,7 +100,7 @@ export function buildPlan(shape: LotShape, lengths: Lengths): Plan {
   const nominal: Record<Side, number> =
     measured === 0 ? { north: 1.4, south: 1.4, east: 1, west: 1 } : { north: average, south: average, east: average, west: average }
 
-  let resolved = sides.map((side) => lengths[side] || (shape === 'quad' && lengths[opposite[side]]) || nominal[side])
+  let resolved = sides.map((side) => lengths[side] || (shape === 'quad' && lengths[oppositeSide[side]]) || nominal[side])
   // Con lados imposibles se dibuja una figura neutra; el aviso lo da `broken`.
   if (!canClose(resolved)) resolved = sides.map(() => average)
 

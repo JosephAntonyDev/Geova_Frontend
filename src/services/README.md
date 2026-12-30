@@ -17,8 +17,13 @@ Esta carpeta está vacía a propósito. La app funciona hoy con los datos de eje
 El botón «Explorar con la cuenta demo» usa `enterDemo`, que solo existe en `mocks/auth.ts`: quítalo de
 `LoginPage.tsx` o cámbialo por una cuenta demo real.
 
-Al conectar los sensores reales, quita también `targetDistance` de `features/measure/MeasurePage.tsx`:
-solo le dice al simulador a qué distancia «apuntar».
+Al conectar los sensores y la cámara reales, el terreno simulado (`src/simulator/`) deja de ser la fuente de
+datos. Puedes conservarlo como modo de práctica:
+
+- `subscribeToSensors` recibe hoy `sim.sense`, que lee el láser simulado. La versión real solo necesita `onFrame`.
+- En `features/measure/Viewfinder.tsx`, la vista «Cámara» pasa a ser el `<img>` del video.
+- En `features/measure/MeasurePage.tsx`, `hint` viene del simulador. Con el equipo basta con el nivel, el
+  alcance y `laserDetected`.
 
 3. Cuando ya nada importe de `src/mocks/`, borra esa carpeta. TypeScript avisa si falta algo.
 

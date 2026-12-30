@@ -66,6 +66,8 @@ interface SitePlanProps {
   /** Lado resaltado, p. ej. el que se está midiendo. */
   active?: Side
   onSelect?: (side: Side) => void
+  /** Marca dónde va el equipo en el lado activo y hacia dónde apunta. */
+  aim?: { dual: boolean; secondHalf: boolean }
   /** Oculta escala y norte cuando hay poco espacio. */
   compact?: boolean
   className?: string
@@ -77,13 +79,13 @@ const GAP = 26
 const MIN_SIZE = { width: 200, height: 140 }
 
 /** Croquis acotado a escala, con las convenciones de un plano: cotas, escala gráfica y norte. */
-export function SitePlan({ plan, shape, active, onSelect, compact, className }: SitePlanProps) {
+export function SitePlan({ plan, shape, active, onSelect, aim, compact, className }: SitePlanProps) {
   const [ref, size] = useSize<HTMLDivElement>()
   return (
     <div ref={ref} className={cn('relative min-h-0 overflow-hidden bg-plan', className)}>
       {size &&
         (size.width >= MIN_SIZE.width && size.height >= MIN_SIZE.height ? (
-          <Drawing {...{ plan, shape, active, onSelect, compact }} width={size.width} height={size.height} />
+          <Drawing {...{ plan, shape, active, onSelect, aim, compact }} width={size.width} height={size.height} />
         ) : (
           <SitePlanThumb plan={plan} shape={shape} className="absolute inset-0 size-full bg-transparent bg-none" />
         ))}
@@ -96,6 +98,7 @@ function Drawing({
   shape,
   active,
   onSelect,
+  aim,
   compact,
   width,
   height,
@@ -105,6 +108,8 @@ function Drawing({
     x: plan.edges.reduce((sum, edge) => sum + edge.from.x, 0) / plan.edges.length,
     y: plan.edges.reduce((sum, edge) => sum + edge.from.y, 0) / plan.edges.length,
   })
+
+  const target = aim && plan.edges.find((edge) => edge.side === active)
 
   return (
     <svg width={width} height={height} role="img" aria-label={describe(plan, shape)} className="absolute inset-0 text-[13px]">
@@ -128,6 +133,7 @@ function Drawing({
         const { x, y } = place(edge.from)
         return <circle key={edge.side} cx={x} cy={y} r={4} fill="var(--surface)" stroke="var(--ink)" strokeWidth={2} />
       })}
+      {target && <AimMark from={place(target.from)} to={place(target.to)} {...aim} />}
       <text x={center.x} y={center.y} textAnchor="middle" className="fill-ink">
         <tspan className="type-reading" fontSize={compact ? 22 : 32} dominantBaseline="middle">
           {plan.area ? format.area(plan.area) : `${plan.measured} de ${plan.total}`}
@@ -223,6 +229,29 @@ function Edge({ edge, from, to, label, active, onSelect }: EdgeProps) {
         {edge.length ? format.meters(edge.length) : label}
       </text>
       {onSelect && <line {...line} stroke="transparent" strokeWidth={44} />}
+    </g>
+  )
+}
+
+/** El octágono es el equipo; la flecha, hacia dónde mide. */
+function AimMark({ from, to, dual, secondHalf }: { from: Point; to: Point; dual: boolean; secondHalf: boolean }) {
+  const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
+  const at = dual ? middle : from
+  const end = secondHalf ? from : to
+  const length = Math.hypot(end.x - at.x, end.y - at.y) || 1
+  const unit = { x: (end.x - at.x) / length, y: (end.y - at.y) / length }
+  const along = (distance: number, side = 0) =>
+    `${(at.x + unit.x * distance - unit.y * side).toFixed(1)},${(at.y + unit.y * distance + unit.x * side).toFixed(1)}`
+  const tip = Math.max(26, length - 9)
+  return (
+    <g pointerEvents="none">
+      <polygon points={`${along(tip)} ${along(tip - 13, 7)} ${along(tip - 13, -7)}`} fill="var(--ink)" />
+      <circle cx={at.x} cy={at.y} r={12} fill="var(--ink)" />
+      <polygon
+        points="-2.5,-6 2.5,-6 6,-2.5 6,2.5 2.5,6 -2.5,6 -6,2.5 -6,-2.5"
+        transform={`translate(${at.x} ${at.y})`}
+        fill="var(--brand)"
+      />
     </g>
   )
 }

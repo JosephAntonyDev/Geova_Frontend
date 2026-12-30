@@ -75,7 +75,7 @@ export function seedProjects(): Project[] {
       shape: 'quad',
       lat: 16.6248,
       lng: -93.0952,
-      photo: null,
+      photo: '/ejemplos/casa-suchiapa.webp',
       createdAt: daysAgo(1, 9),
       readings: readings(0, [
         ['north', 7.42, 12480, 2.1, 94],
@@ -91,7 +91,7 @@ export function seedProjects(): Project[] {
       shape: 'quad',
       lat: 16.6152,
       lng: -93.0899,
-      photo: null,
+      photo: '/ejemplos/campus.webp',
       createdAt: daysAgo(3),
       readings: readings(
         2,
@@ -113,7 +113,7 @@ export function seedProjects(): Project[] {
       shape: 'quad',
       lat: 16.7327,
       lng: -93.1286,
-      photo: null,
+      photo: '/ejemplos/bodega.webp',
       createdAt: daysAgo(3, 16),
       readings: [],
       relief: null,
@@ -126,7 +126,7 @@ export function seedProjects(): Project[] {
       shape: 'triangle',
       lat: 16.7541,
       lng: -93.1157,
-      photo: null,
+      photo: '/ejemplos/jardin.webp',
       createdAt: daysAgo(5, 12),
       readings: readings(4, [
         ['north', 6.9, 7420, 5.2, 90],
@@ -143,7 +143,7 @@ export function seedProjects(): Project[] {
       shape: 'quad',
       lat: 16.7519,
       lng: -93.1163,
-      photo: null,
+      photo: '/ejemplos/local-centro.webp',
       createdAt: daysAgo(12),
       readings: readings(11, [
         ['north', 4.12, 15230, 0.6, 97],
@@ -161,7 +161,7 @@ export function seedProjects(): Project[] {
       shape: 'quad',
       lat: 16.7068,
       lng: -93.0128,
-      photo: null,
+      photo: '/ejemplos/puente.webp',
       createdAt: daysAgo(26),
       readings: readings(25, [
         ['north', 3.52, 11240, -4.4, 93],

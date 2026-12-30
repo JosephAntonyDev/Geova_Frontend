@@ -23,13 +23,17 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-colors hover:border-line-strong has-focus-visible:border-data-2">
       <div className="relative">
-        <SitePlanThumb plan={plan} shape={project.shape} className="aspect-8/5 w-full" />
-        {project.photo && (
-          <img
-            src={project.photo}
-            alt=""
-            className="absolute right-2.5 bottom-2.5 size-14 rounded-control border-2 border-surface object-cover"
-          />
+        {project.photo ? (
+          <>
+            <img src={project.photo} alt="" loading="lazy" className="aspect-8/5 w-full bg-sunken object-cover" />
+            <SitePlanThumb
+              plan={plan}
+              shape={project.shape}
+              className="absolute right-2.5 bottom-2.5 w-30 rounded-control bg-surface bg-none shadow-float"
+            />
+          </>
+        ) : (
+          <SitePlanThumb plan={plan} shape={project.shape} className="aspect-8/5 w-full" />
         )}
       </div>
       <div className="flex flex-1 flex-col gap-3 border-t border-line p-4">

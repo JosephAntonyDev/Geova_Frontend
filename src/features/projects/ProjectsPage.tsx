@@ -1,8 +1,7 @@
 import { LayoutGrid, List, Map, Plus, Search } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { paths } from '@/app/paths'
-import { buildPlan } from '@/components/site-plan/geometry'
-import { SitePlanThumb } from '@/components/site-plan/SitePlan'
+import surveyors from '@/assets/fotos/estacion.webp'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Select } from '@/components/ui/Field'
@@ -47,7 +46,7 @@ export default function ProjectsPage() {
     if (!projects.length) {
       return (
         <EmptyState
-          visual={<SitePlanThumb plan={buildPlan('quad', {})} shape="quad" className="w-60 rounded-card" />}
+          visual={<img src={surveyors} alt="" className="aspect-3/2 w-full max-w-sm rounded-card object-cover" />}
           title="Tu primer terreno empieza aquí"
           action={
             <ButtonLink variant="primary" icon={Plus} to={paths.newProject}>

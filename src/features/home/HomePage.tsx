@@ -2,15 +2,16 @@ import { ArrowRight, Crosshair, Play, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { paths } from '@/app/paths'
-import equipment from '@/assets/equipo-geova.webp'
+import surveyor from '@/assets/fotos/topografo.webp'
 import { ColumnChart } from '@/components/charts/ColumnChart'
 import { SitePlan } from '@/components/site-plan/SitePlan'
-import { ButtonLink } from '@/components/ui/Button'
+import { Button, ButtonLink } from '@/components/ui/Button'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { Dialog } from '@/components/ui/Dialog'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { ErrorState, Skeleton } from '@/components/ui/states'
 import { useCurrentUser } from '@/features/auth/session'
+import { MeasureSteps } from '@/features/measure/MeasureSteps'
 import { missingText, progressOf } from '@/features/projects/progress'
 import { ProjectCard, ProjectCardSkeleton } from '@/features/projects/ProjectCard'
 import { useProjects } from '@/features/projects/queries'
@@ -62,7 +63,7 @@ export default function HomePage() {
               </div>
             </section>
           )}
-          <VideoCard />
+          <HowItWorks />
         </>
       )}
     </>
@@ -116,13 +117,15 @@ function NextStep({ projects }: { projects: Project[] }) {
           </ButtonLink>
         )}
       </div>
-      {shown && progress && (
+      {shown && progress ? (
         <SitePlan
           plan={progress.plan}
           shape={shown.shape}
           compact
           className="h-60 border-navy-line max-sm:order-first max-sm:border-b sm:h-auto sm:min-h-80 sm:border-l"
         />
+      ) : (
+        <img src={surveyor} alt="" className="h-60 w-full object-cover object-left max-sm:order-first sm:h-full sm:min-h-80" />
       )}
     </section>
   )
@@ -156,33 +159,22 @@ function WeekCard({ projects }: { projects: Project[] }) {
   )
 }
 
-function VideoCard() {
+/** Qué se hace en campo, para quien abre Geova por primera vez. */
+function HowItWorks() {
   const [open, setOpen] = useState(false)
   return (
-    <section className="relative mt-9 flex items-center gap-5 overflow-hidden rounded-card border border-line bg-surface pl-5 sm:gap-8 sm:pl-8">
-      <div className="flex-1 py-6">
-        <h2 className="type-title text-xl">El equipo en acción</h2>
-        <p className="mt-1.5 max-w-md text-ink-2">Mira cómo se monta, se nivela y se apunta antes de salir a campo.</p>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="mt-4 inline-flex min-h-11 items-center gap-3 rounded-control pr-2 font-semibold hover:text-brand-text"
-        >
-          <span aria-hidden className="shape-octagon grid size-11 place-items-center bg-brand text-on-brand">
-            <Play className="size-5 fill-current" />
-          </span>
+    <section aria-labelledby="como" className="mt-9">
+      <header className="mb-3 flex items-center justify-between gap-4">
+        <h2 id="como" className="type-title text-xl">
+          Así se mide un terreno
+        </h2>
+        <Button variant="ghost" icon={Play} onClick={() => setOpen(true)} className="-mr-2 text-brand-text">
           Ver video
-        </button>
-      </div>
-      <div data-theme="light" className="relative h-52 w-36 shrink-0 self-stretch overflow-hidden bg-[#e4eaf1] sm:w-72">
-        <div aria-hidden className="absolute inset-0 bg-plan opacity-70" />
-        <img
-          src={equipment}
-          alt=""
-          loading="lazy"
-          className="absolute top-5 left-1/2 w-32 max-w-none -translate-x-1/2 sm:w-44"
-        />
-      </div>
+        </Button>
+      </header>
+      <Card className="p-4 sm:p-5">
+        <MeasureSteps />
+      </Card>
       <Dialog open={open} onClose={() => setOpen(false)} title="El equipo en acción" size="lg">
         <iframe
           className="aspect-video w-full rounded-control bg-navy"

@@ -34,6 +34,9 @@
   --ink-3: #586880;
   --brand-text: #9a4b06;
   --brand-soft: #fff1d6;
+  /* Líquido del nivel de burbuja */
+  --vial: #a9d65c;
+  --vial-off: #ff8585;
   --ok: #1a7446;
   --ok-soft: #e2f4e9;
   --danger: #c22323;
@@ -93,6 +96,8 @@
   --color-on-brand: var(--on-brand);
   --color-brand-text: var(--brand-text);
   --color-brand-soft: var(--brand-soft);
+  --color-vial: var(--vial);
+  --color-vial-off: var(--vial-off);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);

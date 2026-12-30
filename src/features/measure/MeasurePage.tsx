@@ -1,16 +1,17 @@
-import { Activity, ArrowLeft, Check, Crosshair, Pause, Play, PlugZap, RotateCw, Waves } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Activity, ArrowLeft, Check, CircleQuestionMark, Crosshair, Play, PlugZap, Waves } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { paths } from '@/app/paths'
-import { sideLabel } from '@/components/site-plan/geometry'
-import { SitePlan, SitePlanThumb } from '@/components/site-plan/SitePlan'
+import { sideLabel, sidesOf } from '@/components/site-plan/geometry'
+import { SitePlan } from '@/components/site-plan/SitePlan'
 import { StatusIcon } from '@/components/ui/Alert'
-import { Button, ButtonLink, IconButton } from '@/components/ui/Button'
+import { Button, ButtonLink } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/Segmented'
 import { EmptyState } from '@/components/ui/states'
 import { DEVICE_LABEL, useDevice } from '@/features/device/device'
 import { DeviceDot } from '@/features/device/DeviceDot'
-import { progressOf } from '@/features/projects/progress'
+import { usePreferences } from '@/features/profile/preferences'
+import { lengthsOf, progressOf } from '@/features/projects/progress'
 import { ProjectGate } from '@/features/projects/ProjectGate'
 import { useRemoveReading, useSaveReading } from '@/features/projects/queries'
 import { SignalRating } from '@/features/projects/ReadingsCard'
@@ -18,13 +19,16 @@ import type { Project, ReadingMode, Side } from '@/features/projects/types'
 import { format } from '@/lib/format'
 import { errorMessage } from '@/lib/notify'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
-import { targetDistance } from '@/mocks/targets'
+import { useMediaQuery } from '@/lib/useMediaQuery'
+import { useSiteSim } from '@/simulator/useSiteSim'
 import { toReading } from './combine'
+import { guide } from './guidance'
+import { HowToDialog } from './HowToDialog'
 import { LiveSignalsDialog } from './LiveSignalsDialog'
-import { isLevel, MAX_INCLINATION } from './rules'
+import { isLevel } from './rules'
 import { SideSelector } from './SideSelector'
 import { useSensorFeed, type SensorFrame } from './useSensorFeed'
-import { BubbleLevel, Viewfinder } from './Viewfinder'
+import { Viewfinder } from './Viewfinder'
 
 export default function MeasurePage() {
   return <ProjectGate>{(project) => <Cockpit project={project} />}</ProjectGate>
@@ -35,7 +39,7 @@ const MODES = [
   { value: 'dual', label: 'Dual' },
 ] as const
 
-/** Aviso de la última captura. Vive en el visor: un toast taparía el botón de capturar. */
+/** Resultado de la última captura. Vive en el visor: un toast taparía el botón de capturar. */
 interface Notice {
   tone: 'ok' | 'danger'
   text: string
@@ -67,16 +71,36 @@ function Cockpit({ project }: { project: Project }) {
   const save = useSaveReading(project.id)
   const remove = useRemoveReading(project.id)
 
-  const live = device === 'connected' && !paused
-  const [target, setTarget] = useState(() => (side ? targetDistance(project, side, false, false) : 5))
-  const { frame, frames } = useSensorFeed(live, target)
-  const level = !!frame && isLevel(frame.inclinationDeg)
+  const guideSeen = usePreferences((state) => state.measureGuideSeen)
+  const markGuideSeen = usePreferences((state) => state.markMeasureGuideSeen)
+  const [showGuide, setShowGuide] = useState(!guideSeen)
 
-  function aim(nextSide: Side | null, nextMode: ReadingMode, half: SensorFrame | null, source = project) {
+  const live = device === 'connected' && !paused
+  const calm = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const { sim, input, hint } = useSiteSim(project.shape, lengthsOf(project), live)
+  const { frame, frames } = useSensorFeed(live, sim.sense, `${side} ${mode} ${!!firstHalf}`)
+  const level = !!frame && isLevel(frame.inclinationDeg)
+  const canCapture = level && hint === 'ready' && frame.camera.laserDetected
+  const guidance = side && frame ? guide({ hint, level, dual: mode === 'dual', secondHalf: !!firstHalf }) : null
+
+  // El equipo empieza ya colocado en el primer lindero pendiente
+  useEffect(() => {
+    sim.aimAt(missing[0] ? { side: missing[0], dual: false, secondHalf: false } : null, true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al entrar; después manda `aim`
+  }, [sim])
+
+  // Al deshabilitarse mientras el equipo se mueve, el botón pierde el foco: se lo devolvemos para
+  // que Enter siga capturando lado tras lado.
+  const captureButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (canCapture && document.activeElement === document.body) captureButton.current?.focus({ preventScroll: true })
+  }, [canCapture])
+
+  function aim(nextSide: Side | null, nextMode: ReadingMode, half: SensorFrame | null) {
     setSide(nextSide)
     setMode(nextMode)
     setFirstHalf(half)
-    if (nextSide) setTarget(targetDistance(source, nextSide, nextMode === 'dual', !!half))
+    sim.aimAt(nextSide && { side: nextSide, dual: nextMode === 'dual', secondHalf: !!half }, calm)
   }
 
   function onError(error: Error) {
@@ -84,7 +108,7 @@ function Cockpit({ project }: { project: Project }) {
   }
 
   function capture() {
-    if (!frame || !side || !level) return
+    if (!frame || !side || !canCapture) return
     setShutterKey((key) => key + 1)
 
     if (mode === 'dual' && !firstHalf) {
@@ -97,7 +121,7 @@ function Cockpit({ project }: { project: Project }) {
     const reading = toReading(side, frame, firstHalf)
     save.mutate(reading, {
       onSuccess: (saved) => {
-        aim(progressOf(saved).missing[0] ?? null, mode, null, saved)
+        aim(progressOf(saved).missing[0] ?? null, mode, null)
         setNotice({
           tone: 'ok',
           text: `${label}: ${format.meters(reading.distanceM)}`,
@@ -114,24 +138,27 @@ function Cockpit({ project }: { project: Project }) {
   }
 
   return (
-    <div data-theme="dark" className="flex h-dvh flex-col bg-navy text-ink">
+    <div className="flex h-dvh flex-col bg-surface">
       <header className="flex h-14 shrink-0 items-center gap-1 px-2 sm:gap-2 sm:px-3">
         <Link
           to={paths.project(project.id)}
           aria-label="Salir de la medición"
-          className="grid size-11 shrink-0 place-items-center rounded-control hover:bg-navy-raised"
+          className="grid size-11 shrink-0 place-items-center rounded-control hover:bg-sunken"
         >
           <ArrowLeft aria-hidden className="size-5" />
         </Link>
         <h1 className="type-title min-w-0 flex-1 truncate text-lg">{project.name}</h1>
-        <Button variant="ghost" size="sm" icon={Activity} onClick={() => setShowSignals(true)}>
-          Señales
+        <Button variant="ghost" size="sm" icon={CircleQuestionMark} onClick={() => setShowGuide(true)} aria-label="Cómo se mide" className="max-sm:px-2.5">
+          <span className="max-sm:hidden">Cómo se mide</span>
+        </Button>
+        <Button variant="ghost" size="sm" icon={Activity} onClick={() => setShowSignals(true)} aria-label="Señales" className="max-sm:px-2.5">
+          <span className="max-sm:hidden">Señales</span>
         </Button>
         <button
           type="button"
           onClick={() => setDialogOpen(true)}
           aria-label={DEVICE_LABEL[device]}
-          className="flex h-11 items-center gap-2 rounded-control px-3 text-sm font-semibold text-ink-2 hover:bg-navy-raised hover:text-ink"
+          className="flex h-11 items-center gap-2 rounded-control px-3 text-sm font-semibold text-ink-2 hover:bg-sunken hover:text-ink"
         >
           <DeviceDot />
           <span className="max-sm:hidden">{DEVICE_LABEL[device]}</span>
@@ -139,12 +166,12 @@ function Cockpit({ project }: { project: Project }) {
       </header>
 
       <div className="grid min-h-0 flex-1 max-lg:grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <Viewfinder frame={frame} shutterKey={shutterKey} className="lg:rounded-tr-card">
+        <div className="relative isolate min-h-0 overflow-hidden bg-sunken lg:rounded-tr-card">
           {device !== 'connected' ? (
             <div className="grid size-full place-items-center overflow-y-auto">
               <EmptyState
                 className="py-6"
-                visual={<PlugZap aria-hidden className="size-9 text-brand" />}
+                visual={<PlugZap aria-hidden className="size-9 text-brand-text" />}
                 title="El equipo no está conectado"
                 action={
                   <Button variant="primary" loading={device === 'connecting'} onClick={connect}>
@@ -162,46 +189,30 @@ function Cockpit({ project }: { project: Project }) {
               </Button>
             </div>
           ) : (
-            frame && (
-              <>
-                <IconButton
-                  icon={Pause}
-                  label="Pausar cámara"
-                  onClick={() => setPaused(true)}
-                  className="absolute top-3 left-3 bg-navy/85 text-on-navy hover:bg-navy"
-                />
-                <SitePlanThumb
-                  plan={plan}
-                  shape={project.shape}
-                  className="absolute top-3 right-3 w-28 rounded-control border border-navy-line bg-surface/90 bg-none lg:hidden"
-                />
-                <div className="absolute inset-x-3 bottom-3 mx-auto flex max-w-md flex-col gap-2">
-                  {notice && <CaptureNotice {...notice} />}
-                  {!level ? (
-                    <p role="alert" className="self-center rounded-control bg-danger px-3 py-2 text-center text-sm font-semibold text-surface">
-                      Endereza el trípode: el límite es {MAX_INCLINATION}°
-                    </p>
-                  ) : (
-                    firstHalf && (
-                      <p role="status" className="flex items-center gap-2 self-center rounded-control bg-brand px-3 py-2 text-sm font-semibold text-on-brand">
-                        <RotateCw aria-hidden className="size-4 shrink-0" />
-                        Gira el equipo 180° y apunta al otro extremo
-                      </p>
-                    )
-                  )}
-                  <BubbleLevel degrees={frame.inclinationDeg} />
-                </div>
-              </>
-            )
+            <Viewfinder
+              project={project}
+              plan={plan}
+              sim={sim}
+              input={input}
+              hint={hint}
+              guidance={guidance}
+              onGuidance={(action) => (action === 'dual' ? aim(side, 'dual', null) : sim.place(calm))}
+              edge={side ? sidesOf(project.shape).indexOf(side) : -1}
+              frame={frame}
+              shutterKey={shutterKey}
+              notice={notice && <CaptureNotice {...notice} />}
+              onPause={() => setPaused(true)}
+            />
           )}
-        </Viewfinder>
+        </div>
 
-        <section aria-label="Captura" className="flex min-h-0 flex-col gap-3 bg-navy p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4">
+        <section aria-label="Captura" className="flex min-h-0 flex-col gap-3 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4">
           <SitePlan
             compact
             plan={plan}
             shape={project.shape}
             active={side ?? undefined}
+            aim={{ dual: mode === 'dual', secondHalf: !!firstHalf }}
             onSelect={(next) => !save.isPending && aim(next, mode, null)}
             className="min-h-36 flex-1 rounded-control border border-line bg-bg max-lg:hidden"
           />
@@ -215,7 +226,7 @@ function Cockpit({ project }: { project: Project }) {
             <>
               <div className="flex items-end justify-between gap-3">
                 <p aria-label="Distancia actual" className="type-reading text-5xl tabular-nums sm:text-6xl">
-                  {frame ? format.decimal(frame.distanceM + (firstHalf?.distanceM ?? 0)) : '–'}
+                  {frame?.distanceM ? format.decimal(frame.distanceM + (firstHalf?.distanceM ?? 0)) : '– –'}
                   <span className="ml-1.5 text-2xl text-ink-3">m</span>
                 </p>
                 <Segmented
@@ -252,11 +263,12 @@ function Cockpit({ project }: { project: Project }) {
                 )}
               </p>
               <Button
+                ref={captureButton}
                 autoFocus
                 variant="primary"
                 size="lg"
                 icon={Crosshair}
-                disabled={!level}
+                disabled={!canCapture}
                 loading={save.isPending}
                 onClick={capture}
               >
@@ -290,6 +302,13 @@ function Cockpit({ project }: { project: Project }) {
         </section>
       </div>
       <LiveSignalsDialog open={showSignals} onClose={() => setShowSignals(false)} frames={live ? frames : []} />
+      <HowToDialog
+        open={showGuide}
+        onClose={() => {
+          setShowGuide(false)
+          markGuideSeen()
+        }}
+      />
     </div>
   )
 }
@@ -298,12 +317,12 @@ function CaptureNotice({ tone, text, undo }: Notice) {
   return (
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
-      className="flex min-h-11 animate-rise items-center gap-2.5 self-center rounded-control bg-navy/90 py-1 pr-1 pl-3 text-sm font-semibold text-on-navy"
+      className="flex min-h-11 animate-rise items-center gap-2.5 self-center rounded-control bg-surface/95 py-1 pr-1 pl-2.5 text-sm font-semibold shadow-float"
     >
       <StatusIcon tone={tone} size="sm" />
       <span className={undo ? 'tabular-nums' : 'py-1.5 pr-2'}>{text}</span>
       {undo && (
-        <button type="button" onClick={undo} className="h-9 rounded-md px-3 text-brand hover:bg-navy-raised">
+        <button type="button" onClick={undo} className="h-9 rounded-md px-3 text-brand-text hover:bg-sunken">
           Deshacer
         </button>
       )}
