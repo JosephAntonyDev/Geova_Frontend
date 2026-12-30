@@ -77,13 +77,13 @@ export default function KitPage() {
         </Section>
         <Section title="Campos" file="components/ui/Field.tsx">
           <TextField label="Texto" hint="Con ayuda debajo" placeholder="Casa Suchiapa" />
-          <TextField label="Con error" defaultValue="a" error="Usa al menos 3 caracteres" />
-          <PasswordField label="Contraseña" />
+          <TextField label="Con error" defaultValue="a" placeholder="Casa Suchiapa" error="Usa al menos 3 caracteres" />
+          <PasswordField label="Contraseña" placeholder="Tu contraseña" />
           <SelectField label="Selección">
             <option>Residencial</option>
             <option>Comercial</option>
           </SelectField>
-          <TextAreaField label="Texto largo" optional />
+          <TextAreaField label="Texto largo" placeholder="Qué se va a construir, colindancias, accesos…" optional />
           <Segmented
             label="Opciones"
             options={[

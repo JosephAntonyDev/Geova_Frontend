@@ -97,12 +97,26 @@ function ProfileForm() {
             {errorMessage(update.error)}
           </Alert>
         )}
-        <TextField label="Nombre" autoComplete="given-name" error={errors.firstName?.message} {...register('firstName')} />
-        <TextField label="Apellidos" autoComplete="family-name" error={errors.lastName?.message} {...register('lastName')} />
+        <TextField
+          label="Nombre"
+          autoComplete="given-name"
+          placeholder="Andrea"
+          error={errors.firstName?.message}
+          {...register('firstName')}
+        />
+        <TextField
+          label="Apellidos"
+          autoComplete="family-name"
+          placeholder="Cruz López"
+          error={errors.lastName?.message}
+          {...register('lastName')}
+        />
         <TextField
           label="Correo"
           type="email"
+          inputMode="email"
           autoComplete="email"
+          placeholder="nombre@correo.com"
           className="sm:col-span-2"
           error={errors.email?.message}
           {...register('email')}
@@ -154,6 +168,7 @@ function PasswordForm() {
         <PasswordField
           label="Contraseña nueva"
           autoComplete="new-password"
+          placeholder="Crea una contraseña"
           hint={<PasswordRules value={password} />}
           error={errors.password?.message}
           {...register('password')}
@@ -161,6 +176,7 @@ function PasswordForm() {
         <PasswordField
           label="Repite la contraseña"
           autoComplete="new-password"
+          placeholder="Escríbela otra vez"
           error={errors.confirmation?.message}
           {...register('confirmation')}
         />

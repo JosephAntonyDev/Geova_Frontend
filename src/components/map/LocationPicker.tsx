@@ -82,7 +82,13 @@ export function LocationPicker({ value, onChange, error, className }: LocationPi
         className={cn('h-72 overflow-hidden rounded-control border border-line-strong', error && 'border-danger', className)}
       >
         <BaseMap center={initial ?? MEXICO} zoom={initial ? 16 : 5}>
-          <Pointer value={value} onChange={onChange} />
+          <Pointer
+            value={value}
+            onChange={(location) => {
+              setGpsError(undefined)
+              onChange(location)
+            }}
+          />
           <FlyTo target={located} />
         </BaseMap>
       </div>

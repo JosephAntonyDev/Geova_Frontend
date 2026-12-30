@@ -8,8 +8,7 @@ import { Button } from '@/components/ui/Button'
 import { PasswordField, TextField } from '@/components/ui/Field'
 import { errorMessage } from '@/lib/notify'
 // Al conectar las APIs: '@/services/auth'
-import { authApi } from '@/mocks/auth'
-import { DEMO_EMAIL, DEMO_PASSWORD } from '@/mocks/seed'
+import { authApi, enterDemo } from '@/mocks/auth'
 import { AuthLayout } from './AuthLayout'
 import { loginSchema } from './schemas'
 import { useSession } from './session'
@@ -19,10 +18,12 @@ export default function LoginPage() {
   const signIn = useSession((state) => state.signIn)
   const location = useLocation()
   const login = useMutation({ mutationFn: authApi.login, onSuccess: signIn })
+  const demo = useMutation({ mutationFn: enterDemo, onSuccess: signIn })
+  const busy = login.isPending || demo.isPending
+  const error = login.error ?? demo.error
   const { register, handleSubmit, formState } = useForm<Credentials>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
-    mode: 'onTouched',
   })
   const { errors } = formState
 
@@ -39,29 +40,29 @@ export default function LoginPage() {
         </>
       }
     >
-      <form noValidate onSubmit={handleSubmit((values) => login.mutate(values))} className="flex flex-col gap-4">
-        {login.error && <Alert tone="danger">{errorMessage(login.error)}</Alert>}
+      <form noValidate onSubmit={handleSubmit((values) => !busy && login.mutate(values))} className="flex flex-col gap-4">
+        {error && <Alert tone="danger">{errorMessage(error)}</Alert>}
         <TextField
           label="Correo"
           type="email"
           autoComplete="email"
           inputMode="email"
+          placeholder="nombre@correo.com"
           error={errors.email?.message}
           {...register('email')}
         />
         <PasswordField
           label="Contraseña"
           autoComplete="current-password"
+          placeholder="Tu contraseña"
           error={errors.password?.message}
           {...register('password')}
         />
         <Button type="submit" variant="primary" size="lg" loading={login.isPending} className="mt-1">
           Iniciar sesión
         </Button>
-        <Button
-          disabled={login.isPending}
-          onClick={() => login.mutate({ email: DEMO_EMAIL, password: DEMO_PASSWORD })}
-        >
+        {/* Cada botón muestra solo su propia carga; el otro se queda quieto. */}
+        <Button loading={demo.isPending} onClick={() => !busy && demo.mutate()}>
           Explorar con la cuenta demo
         </Button>
       </form>

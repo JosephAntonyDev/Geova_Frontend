@@ -53,12 +53,14 @@ export default function RegisterPage() {
           <TextField
             label="Nombre"
             autoComplete="given-name"
+            placeholder="Andrea"
             error={errors.firstName?.message}
             {...register('firstName')}
           />
           <TextField
             label="Apellidos"
             autoComplete="family-name"
+            placeholder="Cruz López"
             error={errors.lastName?.message}
             {...register('lastName')}
           />
@@ -67,6 +69,7 @@ export default function RegisterPage() {
           label="Nombre de usuario"
           autoComplete="username"
           autoCapitalize="none"
+          placeholder="andrea_cruz"
           error={errors.username?.message}
           {...register('username')}
         />
@@ -74,6 +77,7 @@ export default function RegisterPage() {
           label="Correo"
           type="email"
           inputMode="email"
+          placeholder="nombre@correo.com"
           autoComplete="email"
           error={errors.email?.message}
           {...register('email')}
@@ -81,6 +85,7 @@ export default function RegisterPage() {
         <PasswordField
           label="Contraseña"
           autoComplete="new-password"
+          placeholder="Crea una contraseña"
           hint={<PasswordRules value={password} />}
           error={errors.password?.message}
           {...register('password')}

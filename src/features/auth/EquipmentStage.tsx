@@ -20,7 +20,7 @@ export function EquipmentStage({ className }: { className?: string }) {
       <div className="absolute top-6 left-1/2 aspect-567/1045 w-52 -translate-x-1/2 sm:w-60 rail:top-[9%] rail:h-[95%] wide:[@media(min-height:44rem)]:left-[42%] rail:w-auto">
         <img src={equipment} alt="Equipo Geova: cabezal amarillo con cámara y LiDAR, pantalla y trípode" className="size-full" />
         <div data-theme="dark" className="absolute top-[18.2%] left-[20.2%] h-[21%] w-[70.6%] text-ink">
-          <SitePlan plan={plan} shape="quad" compact className="size-full bg-none [&_circle]:stroke-surface" />
+          <SitePlan plan={plan} shape="quad" compact className="size-full bg-none" />
         </div>
         <ul className="hidden wide:[@media(min-height:44rem)]:block">
           {callouts.map((callout) => (

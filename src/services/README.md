@@ -14,6 +14,9 @@ Esta carpeta está vacía a propósito. La app funciona hoy con los datos de eje
 | `services/sensors.ts` | `mocks/sensors.ts` | `features/measure/useSensorFeed.ts`, `features/relief/useGroundScan.ts` |
 | `services/device.ts` | temporizador simulado | `features/device/device.ts` |
 
+El botón «Explorar con la cuenta demo» usa `enterDemo`, que solo existe en `mocks/auth.ts`: quítalo de
+`LoginPage.tsx` o cámbialo por una cuenta demo real.
+
 Al conectar los sensores reales, quita también `targetDistance` de `features/measure/MeasurePage.tsx`:
 solo le dice al simulador a qué distancia «apuntar».
 

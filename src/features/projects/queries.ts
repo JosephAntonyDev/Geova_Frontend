@@ -1,18 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 // Al conectar las APIs, este es el único import que cambia: '@/services/projects'
 import { projectsApi } from '@/mocks/projects'
+import { dropProject, PROJECTS_KEY, putProject } from './cache'
 import type { Project, ProjectInput, ReadingInput, Side } from './types'
 
-const KEY = ['projects']
-
 export function useProjects() {
-  return useQuery({ queryKey: KEY, queryFn: projectsApi.list })
+  return useQuery({ queryKey: PROJECTS_KEY, queryFn: projectsApi.list })
 }
 
 /** Un proyecto se lee de la lista ya cargada: abrirlo es inmediato. */
 export function useProject(id: string) {
   return useQuery({
-    queryKey: KEY,
+    queryKey: PROJECTS_KEY,
     queryFn: projectsApi.list,
     select: (projects) => projects.find((project) => project.id === id) ?? null,
   })
@@ -22,13 +21,7 @@ function useProjectMutation<Input>(mutationFn: (input: Input) => Promise<Project
   const client = useQueryClient()
   return useMutation({
     mutationFn,
-    onSuccess: (saved) => {
-      client.setQueryData<Project[]>(KEY, (projects = []) =>
-        projects.some((project) => project.id === saved.id)
-          ? projects.map((project) => (project.id === saved.id ? saved : project))
-          : [saved, ...projects],
-      )
-    },
+    onSuccess: (saved) => putProject(client, saved),
   })
 }
 
@@ -50,8 +43,6 @@ export function useDeleteProject() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: projectsApi.remove,
-    onSuccess: (_, id) => {
-      client.setQueryData<Project[]>(KEY, (projects = []) => projects.filter((project) => project.id !== id))
-    },
+    onSuccess: (_, id) => dropProject(client, id),
   })
 }

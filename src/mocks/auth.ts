@@ -1,6 +1,6 @@
 import type { Credentials, ProfileInput, RegisterInput, User } from '@/features/auth/types'
 import { latency, newId, read, write } from './db'
-import type { Account } from './seed'
+import { DEMO_ID, seedAccounts, type Account } from './seed'
 
 const sameEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
@@ -15,6 +15,20 @@ function patch(id: string, change: Partial<Account>) {
   const updated = { ...account, ...change }
   write({ accounts: accounts.map((candidate) => (candidate.id === id ? updated : candidate)) })
   return toUser(updated)
+}
+
+/**
+ * Solo de la maqueta: entra por id y no por contraseña, para que el botón siga sirviendo
+ * aunque se cambien los datos de la cuenta demo o se elimine.
+ */
+export async function enterDemo() {
+  await latency(600)
+  const { accounts } = read()
+  const demo = accounts.find((account) => account.id === DEMO_ID)
+  if (demo) return toUser(demo)
+  const seeds = seedAccounts().filter((seed) => !accounts.some((account) => sameEmail(account.email, seed.email)))
+  write({ accounts: [...accounts, ...seeds] })
+  return toUser(seedAccounts()[0]!)
 }
 
 /** Mismas firmas que tendrá el servicio real: ver src/services/README.md */

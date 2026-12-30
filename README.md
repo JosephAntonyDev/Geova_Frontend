@@ -25,7 +25,7 @@ En la pantalla de acceso, entra con **Explorar con la cuenta demo**.
 | `npm run preview` | Sirve lo compilado |
 | `npm run typecheck` | Solo revisa tipos |
 | `npm run lint` | ESLint |
-| `npm test` | Pruebas de los cálculos (áreas, modo dual, relieve) |
+| `npm test` | Pruebas de los cálculos (áreas, modo dual, relieve) y de la lista de proyectos |
 
 ## Pantallas
 

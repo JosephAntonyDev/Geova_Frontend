@@ -37,11 +37,6 @@ export function write(next: Partial<Database>) {
   db = updated
 }
 
-export function resetDatabase() {
-  localStorage.removeItem(KEY)
-  db = load()
-}
-
 /** Simula la latencia de red para que los estados de carga se vean y se prueben. */
 export const latency = (ms = 420) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 

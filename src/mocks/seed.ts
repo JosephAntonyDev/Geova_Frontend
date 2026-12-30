@@ -5,18 +5,17 @@ export interface Account extends User {
   password: string
 }
 
-export const DEMO_EMAIL = 'demo@geova.mx'
-export const DEMO_PASSWORD = 'Geova2026!'
+export const DEMO_ID = 'demo'
 
 export function seedAccounts(): Account[] {
   return [
     {
-      id: 'demo',
+      id: DEMO_ID,
       username: 'demo',
       firstName: 'Andrea',
       lastName: 'Cruz',
-      email: DEMO_EMAIL,
-      password: DEMO_PASSWORD,
+      email: 'demo@geova.mx',
+      password: 'Geova2026!',
     },
   ]
 }

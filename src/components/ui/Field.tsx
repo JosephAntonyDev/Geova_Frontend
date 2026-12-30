@@ -10,6 +10,11 @@ interface FieldProps {
   className?: string
 }
 
+/** Obligatorio: ningún campo de texto se queda sin ejemplo de lo que espera. */
+interface WithPlaceholder {
+  placeholder: string
+}
+
 interface ControlProps {
   id: string
   'aria-invalid': boolean | undefined
@@ -62,7 +67,14 @@ export function Field({
 const control =
   'w-full rounded-control border border-line-strong bg-surface px-3.5 text-base text-ink transition-colors placeholder:text-ink-3 hover:border-ink-2 focus-visible:border-data-2 focus-visible:outline-offset-0 aria-invalid:border-danger'
 
-export function TextField({ label, error, hint, optional, className, ...props }: FieldProps & ComponentProps<'input'>) {
+export function TextField({
+  label,
+  error,
+  hint,
+  optional,
+  className,
+  ...props
+}: FieldProps & WithPlaceholder & ComponentProps<'input'>) {
   return (
     <Field {...{ label, error, hint, optional, className }}>
       {(aria) => <input {...props} {...aria} className={cn(control, 'h-11')} />}
@@ -70,7 +82,13 @@ export function TextField({ label, error, hint, optional, className, ...props }:
   )
 }
 
-export function PasswordField({ label, error, hint, className, ...props }: FieldProps & ComponentProps<'input'>) {
+export function PasswordField({
+  label,
+  error,
+  hint,
+  className,
+  ...props
+}: FieldProps & WithPlaceholder & ComponentProps<'input'>) {
   const [visible, setVisible] = useState(false)
   return (
     <Field {...{ label, error, hint, className }}>
@@ -98,7 +116,7 @@ export function TextAreaField({
   optional,
   className,
   ...props
-}: FieldProps & ComponentProps<'textarea'>) {
+}: FieldProps & WithPlaceholder & ComponentProps<'textarea'>) {
   return (
     <Field {...{ label, error, hint, optional, className }}>
       {(aria) => <textarea rows={4} {...props} {...aria} className={cn(control, 'min-h-28 resize-y py-2.5')} />}
